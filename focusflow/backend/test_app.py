@@ -284,7 +284,8 @@ class FocusFlowBackendTests(unittest.TestCase):
                 callback = self.client.get(
                     "/api/auth/google/callback?state=incorrect"
                 )
-        self.assertEqual(callback.status_code, 400)
+        self.assertEqual(callback.status_code, 302)
+        self.assertIn("error=google_failed", callback.headers["Location"])
         authorize.assert_not_called()
 
     def test_focus_session_start_pause_resume_abandon_and_reset(self):
@@ -1212,7 +1213,8 @@ class FocusFlowBackendTests(unittest.TestCase):
             callback = self.client.get(
                 "/api/auth/google/callback?state=valid-state"
             )
-        self.assertEqual(callback.status_code, 400)
+        self.assertEqual(callback.status_code, 302)
+        self.assertIn("error=google_failed", callback.headers["Location"])
 
 
 if __name__ == "__main__":

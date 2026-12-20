@@ -520,8 +520,13 @@ def google_callback():
             audience_valid = audience == client_id
         if not client_id or not audience_valid:
             raise ValueError("Google token audience is invalid.")
-    except (OAuthError, JoseError, ValueError, KeyError):
-        return jsonify(status="error", message="Google sign-in could not be completed."), 400
+    except (OAuthError, JoseError, ValueError, KeyError) as google_error:
+        # Log why (error name and message only, never tokens) so the Render logs show the cause,
+        # e.g. "invalid_client" = wrong GOOGLE_CLIENT_SECRET.
+        app.logger.warning(
+            "Google sign-in failed: %s: %s", type(google_error).__name__, str(google_error)[:200]
+        )
+        return redirect(frontend_url + "/login?error=google_failed")
 
     connection = get_connection()
     try:

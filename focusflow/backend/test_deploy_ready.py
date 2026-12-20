@@ -121,6 +121,21 @@ class DeployReadyTests(unittest.TestCase):
             response = self.google_callback(self.claims(email="same@example.com", sub="sub-9"))
         self.assertEqual(response.headers["Location"], "/login?error=account_exists")
 
+    def test_google_failure_is_logged_with_the_reason_and_shows_a_friendly_page(self):
+        from authlib.integrations.base_client import OAuthError
+
+        with self.client.session_transaction() as s:
+            s["google_state"], s["google_nonce"] = "s1", "n1"
+        with patch.dict(os.environ, {"FRONTEND_URL": ""}), \
+             patch.object(app_module.google, "authorize_access_token",
+                          side_effect=OAuthError(error="invalid_client", description="Unauthorized")), \
+             self.assertLogs(app_module.app.logger, level="WARNING") as logs:
+            response = self.client.get("/api/auth/google/callback?state=s1&code=SECRETCODE")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/login?error=google_failed")
+        self.assertIn("invalid_client", "\n".join(logs.output))
+        self.assertNotIn("SECRETCODE", "\n".join(logs.output))
+
     def test_google_login_builds_its_own_redirect_address(self):
         with patch.dict(os.environ, {"GOOGLE_REDIRECT_URI": ""}):
             response = self.client.get("/api/auth/google")

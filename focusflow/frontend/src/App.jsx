@@ -2605,6 +2605,7 @@ function AuthScreen({ mode, onAuthenticated }) {
       account_exists: 'This email already belongs to a FocusFlow account. Sign in and link Google from Settings.',
       email_conflict: 'Google could not be safely linked because the email belongs to another account.',
       server_error: 'The account could not be created due to a server error.',
+      google_failed: 'Google sign-in could not be completed. Please try again.',
     }
     if (authError && messages[authError]) setError(messages[authError])
   }, [location.search])
