@@ -5,6 +5,7 @@ services:
   - type: web
     name: focusflow
     runtime: python
+    rootDir: focusflow
     plan: free
     buildCommand: "pip install -r backend/requirements.txt && (cd frontend && npm ci && npm run build) && (cd backend && python -c \"import database; database.initialize_database()\")"
     startCommand: "cd backend && gunicorn app:app --workers 1 --threads 8 --timeout 120"
