@@ -1,0 +1,45 @@
+# Render Blueprint for FocusFlow AI: ONE web service that builds the React app and serves it
+# from Flask (same address for the site, the API and Google sign-in). Data lives in Neon.
+# Values marked `sync: false` are typed once in the Render dashboard.
+services:
+  - type: web
+    name: focusflow
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r backend/requirements.txt && (cd frontend && npm ci && npm run build) && (cd backend && python -c \"import database; database.initialize_database()\")"
+    startCommand: "cd backend && gunicorn app:app --workers 1 --threads 8 --timeout 120"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: NODE_VERSION
+        value: "22"
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SMTP_USE_TLS
+        value: "true"
+      # --- Required ---
+      - key: DATABASE_URL        # Neon connection string, ending in ?sslmode=require
+        sync: false
+      - key: GROQ_API_KEY        # AI assistant (https://console.groq.com/keys)
+        sync: false
+      - key: GROQ_MODEL          # openai/gpt-oss-120b (llama-3.3-70b-versatile was retired by Groq)
+        sync: false
+      # --- Google sign-in (https://console.cloud.google.com/apis/credentials) ---
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # --- Password-reset emails (Gmail: smtp.gmail.com / 587 / an App Password) ---
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
